@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>โปรแกรมฝึกคณิตศาสตร์ ม.3</title>
+
+<style>
+
+body{
+font-family:tahoma;
+background:#f8f9fa;
+text-align:center;
+margin-top:40px;
+}
+
+h1{
+margin-bottom:30px;
+}
+
+button{
+padding:12px 20px;
+font-size:16px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+margin:8px;
+}
+
+.menu button{
+width:260px;
+color:white;
+}
+
+.basic{background:#3498db;}
+.equation{background:#9b59b6;}
+.exponent{background:#e67e22;}
+
+#game{
+display:none;
+}
+
+#question{
+font-size:40px;
+margin:40px;
+}
+
+input{
+font-size:24px;
+padding:8px;
+width:120px;
+text-align:center;
+}
+
+.submit{
+background:#2ecc71;
+color:white;
+}
+
+.score{
+margin-top:10px;
+font-size:18px;
+}
+
+.fraction{
+display:inline-block;
+text-align:center;
+font-size:30px;
+}
+
+.line{
+border-top:2px solid black;
+margin:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>เลือกหมวดวิชา</h1>
+
+<div class="menu" id="menu">
+
+<button class="basic" onclick="startGame('basic')">
+1. คิดเลขเร็ว (+ − × ÷)
+</button>
+<br>
+
+<button class="equation" onclick="startGame('equation')">
+2. สมการเศษส่วน
+</button>
+<br>
+
+<button class="exponent" onclick="startGame('exponent')">
+3. สมบัติเลขยกกำลัง
+</button>
+
+</div>
+
+
+<div id="game">
+
+<div class="score" id="score">
+คะแนน 0/0
+</div>
+
+<div id="question"></div>
+
+<input id="answer">
+
+<br><br>
+
+<button class="submit" onclick="checkAnswer()">
+ส่งคำตอบ
+</button>
+
+<br>
+
+<button onclick="backMenu()">
+กลับหน้าหลัก
+</button>
+
+</div>
+
+
+<script>
+
+let score=0
+let total=0
+let currentAns=0
+let mode=""
+
+function startGame(m){
+
+mode=m
+score=0
+total=0
+
+document.getElementById("menu").style.display="none"
+document.getElementById("game").style.display="block"
+
+nextQuestion()
+
+}
+
+function backMenu(){
+
+document.getElementById("menu").style.display="block"
+document.getElementById("game").style.display="none"
+
+}
+
+function nextQuestion(){
+
+document.getElementById("answer").value=""
+
+if(mode==="basic") genBasic()
+if(mode==="equation") genEquation()
+if(mode==="exponent") genExponent()
+
+}
+
+function genBasic(){
+
+let ops=["+","-","×","÷"]
+let op=ops[Math.floor(Math.random()*4)]
+
+let a,b
+
+if(op==="×"){
+
+a=random(-20,20)
+b=random(-12,12)
+currentAns=a*b
+
+}
+
+else if(op==="÷"){
+
+b=randomNoZero(-12,12)
+currentAns=random(-12,12)
+a=currentAns*b
+
+}
+
+else{
+
+a=random(-99,99)
+b=random(-99,99)
+
+if(op==="+") currentAns=a+b
+else currentAns=a-b
+
+}
+
+document.getElementById("question").innerHTML=
+`${a} ${op} ${b} = ?`
+
+}
+
+function genEquation(){
+
+let b=random(2,6)
+let x=random(-10,15)
+let a=random(-10,10)
+
+let c=(x+a)/b
+
+if(!Number.isInteger(c)){
+genEquation()
+return
+}
+
+currentAns=x
+
+document.getElementById("question").innerHTML=
+
+`
+<div class="fraction">
+<div>x ${a>=0?"+":"-"} ${Math.abs(a)}</div>
+<div class="line"></div>
+<div>${b}</div>
+</div>
+
+<div style="font-size:30px;margin-top:10px">= ${c}</div>
+`
+
+}
+
+function genExponent(){
+
+let base=random(2,9)
+let m=random(3,9)
+let n=random(2,m-1)
+
+let type=random(1,3)
+
+if(type===1){
+
+currentAns=m+n
+
+document.getElementById("question").innerHTML=
+
+`${base}<sup>${m}</sup> × ${base}<sup>${n}</sup> = ${base}<sup>?</sup>`
+
+}
+
+else if(type===2){
+
+currentAns=m-n
+
+document.getElementById("question").innerHTML=
+
+`${base}<sup>${m}</sup> ÷ ${base}<sup>${n}</sup> = ${base}<sup>?</sup>`
+
+}
+
+else{
+
+currentAns=-m
+
+document.getElementById("question").innerHTML=
+
+`1 / ${base}<sup>${m}</sup> = ${base}<sup>?</sup>`
+
+}
+
+}
+
+function checkAnswer(){
+
+let user=parseFloat(
+document.getElementById("answer").value
+)
+
+if(user===currentAns){
+
+alert("✅ ถูกต้อง")
+score++
+
+}
+
+else{
+
+alert("❌ คำตอบคือ "+currentAns)
+
+}
+
+total++
+
+document.getElementById("score").innerHTML=
+`คะแนน ${score}/${total}`
+
+nextQuestion()
+
+}
+
+function random(min,max){
+return Math.floor(Math.random()*(max-min+1))+min
+}
+
+function randomNoZero(min,max){
+
+let n
+
+do{
+n=random(min,max)
+}while(n===0)
+
+return n
+
+}
+
+document.getElementById("answer").addEventListener(
+"keypress",
+function(e){
+if(e.key==="Enter") checkAnswer()
+}
+)
+
+</script>
+
+</body>
+</html>
